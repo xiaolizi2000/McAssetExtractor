@@ -46,7 +46,7 @@ docs/                        截图
 
 ## 安装包
 
-不想自己构建，直接装现成的：**[McAssetExtractor-Setup-1.0.0.msi](McAssetExtractor-Setup-1.0.0.msi)**（约 1.9 MB）。
+不想自己构建，直接装现成的：**[Releases → 下载 McAssetExtractor-Setup-1.0.0.msi](https://github.com/xiaolizi2000/McAssetExtractor/releases/latest)**（约 1.9 MB，仓库根目录也放了一份同名校验一致的副本）。
 
 一次装好中英两个版本，装完即可从桌面或开始菜单启动：
 
@@ -111,4 +111,4 @@ McAssetExtractor restores the SHA-1 hashed files under `assets/objects` to their
 - Multi-threaded (1–32) local copy and download
 - Optional OGG → MP3 / WAV conversion via ffmpeg
 
-Build with `dotnet build -c Release -o dist` (.NET 8 SDK). Minecraft is a trademark of Mojang Studios; this project is not affiliated with it.
+Build with `dotnet build -c Release -o dist` (.NET 8 SDK). Prebuilt setup: see [Releases](https://github.com/xiaolizi2000/McAssetExtractor/releases/latest). Minecraft is a trademark of Mojang Studios; this project is not affiliated with it.
