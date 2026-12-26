@@ -1,0 +1,229 @@
+﻿<Window x:Class="McAssetExtractor.ConvertWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:shell="clr-namespace:System.Windows.Shell;assembly=PresentationFramework"
+        Title="音频转换 — OGG → MP3 / WAV" Height="632" Width="876"
+        MinHeight="560" MinWidth="760"
+        WindowStartupLocation="CenterOwner"
+        WindowStyle="None" ResizeMode="CanResize"
+        Icon="Assets/app-icon.png"
+        StateChanged="Window_StateChanged"
+        FontFamily="Microsoft YaHei UI" FontSize="13"
+        Background="#F4F6F9" Foreground="#1F2430">
+
+    <shell:WindowChrome.WindowChrome>
+        <shell:WindowChrome CaptionHeight="0" ResizeBorderThickness="6"
+                            GlassFrameThickness="0" CornerRadius="0"
+                            UseAeroCaptionButtons="False"/>
+    </shell:WindowChrome.WindowChrome>
+
+    <Window.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="Theme.xaml"/>
+            </ResourceDictionary.MergedDictionaries>
+        </ResourceDictionary>
+    </Window.Resources>
+
+    <Border Background="#F4F6F9" CornerRadius="10" BorderBrush="#DDE3EC" BorderThickness="1">
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="44"/>
+                <RowDefinition Height="*"/>
+                <RowDefinition Height="34"/>
+            </Grid.RowDefinitions>
+
+            <!-- ============ 标题栏 ============ -->
+            <Grid Grid.Row="0" Background="White" MouseLeftButtonDown="TitleBar_MouseLeftButtonDown">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+
+                <StackPanel Grid.Column="0" Orientation="Horizontal" Margin="14,0,0,0"
+                            VerticalAlignment="Center">
+                    <Image Source="Assets/app-icon.png" Width="22" Height="22"
+                           RenderOptions.BitmapScalingMode="HighQuality" VerticalAlignment="Center"/>
+                    <TextBlock Text="音频转换" FontSize="13" FontWeight="SemiBold" Margin="9,0,0,0"
+                               VerticalAlignment="Center"/>
+                    <TextBlock Text="OGG → MP3 / WAV" Foreground="{StaticResource TextSub}" FontSize="12"
+                               Margin="8,0,0,0" VerticalAlignment="Center"/>
+                </StackPanel>
+
+                <StackPanel Grid.Column="3" Orientation="Horizontal" Margin="0,6,6,0"
+                            shell:WindowChrome.IsHitTestVisibleInChrome="True">
+                    <Button Style="{StaticResource CaptionButton}" Content="&#xE921;" ToolTip="最小化"
+                            Click="Minimize_Click"/>
+                    <Button x:Name="MaxButton" Style="{StaticResource CaptionButton}" Content="&#xE922;"
+                            ToolTip="最大化" Click="Maximize_Click"/>
+                    <Button Style="{StaticResource CloseButton}" Content="&#xE8BB;" ToolTip="关闭"
+                            Click="CloseWindow_Click"/>
+                </StackPanel>
+            </Grid>
+
+            <!-- ============ 内容 ============ -->
+            <Grid Grid.Row="1" Margin="16,14,16,12">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*" MinHeight="150"/>
+                </Grid.RowDefinitions>
+
+                <!-- 目录与格式 -->
+                <Border Grid.Row="0" Style="{StaticResource Card}">
+                    <StackPanel>
+                        <TextBlock Text="目录与格式" Style="{StaticResource CardTitle}"/>
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="96"/>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                            </Grid.RowDefinitions>
+
+                            <TextBlock Grid.Row="0" Grid.Column="0" Text="源目录"
+                                       Style="{StaticResource FieldLabel}" Margin="0,0,10,8"/>
+                            <TextBox Grid.Row="0" Grid.Column="1" x:Name="SourceBox"
+                                     Style="{StaticResource PclTextBox}" Margin="0,0,8,8"
+                                     TextChanged="SourceBox_TextChanged"/>
+                            <Button Grid.Row="0" Grid.Column="2" Content="浏览…" Width="84"
+                                    Style="{StaticResource GhostButton}" Height="30" Margin="0,0,0,8"
+                                    Click="BrowseSource_Click"/>
+
+                            <TextBlock Grid.Row="1" Grid.Column="0" Text="输出目录"
+                                       Style="{StaticResource FieldLabel}" Margin="0,0,10,8"/>
+                            <TextBox Grid.Row="1" Grid.Column="1" x:Name="OutputBox"
+                                     Style="{StaticResource PclTextBox}" Margin="0,0,8,8"/>
+                            <Button Grid.Row="1" Grid.Column="2" Content="浏览…" Width="84"
+                                    Style="{StaticResource GhostButton}" Height="30" Margin="0,0,0,8"
+                                    Click="BrowseOutput_Click"/>
+
+                            <TextBlock Grid.Row="2" Grid.Column="0" Text="目标格式"
+                                       Style="{StaticResource FieldLabel}" Margin="0,0,10,0"/>
+                            <ComboBox Grid.Row="2" Grid.Column="1" x:Name="FormatCombo" Width="320"
+                                      HorizontalAlignment="Left" Style="{StaticResource PclCombo}">
+                                <ComboBoxItem Content="MP3（体积小，推荐）" IsSelected="True"/>
+                                <ComboBoxItem Content="WAV（无损 PCM，体积大）"/>
+                            </ComboBox>
+                        </Grid>
+                    </StackPanel>
+                </Border>
+
+                <!-- ffmpeg -->
+                <Border Grid.Row="1" Style="{StaticResource Card}" Margin="0,12,0,0">
+                    <StackPanel>
+                        <TextBlock Text="ffmpeg（转码引擎）" Style="{StaticResource CardTitle}"/>
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+
+                            <TextBox Grid.Column="0" x:Name="FfmpegBox" Style="{StaticResource PclTextBox}"
+                                     Margin="0,0,8,0"/>
+                            <Button Grid.Column="1" Content="浏览…" Width="84" Height="30"
+                                    Style="{StaticResource GhostButton}" Margin="0,0,6,0"
+                                    Click="BrowseFfmpeg_Click"/>
+                            <Button Grid.Column="2" x:Name="GetFfmpegButton" Content="下载 ffmpeg（约 21 MB）"
+                                    Width="186" Height="30" Style="{StaticResource GhostButton}"
+                                    Click="GetFfmpeg_Click"/>
+                        </Grid>
+                    </StackPanel>
+                </Border>
+
+                <!-- 选项 -->
+                <Border Grid.Row="2" Style="{StaticResource Card}" Margin="0,12,0,0">
+                    <StackPanel>
+                        <TextBlock Text="选项" Style="{StaticResource CardTitle}"/>
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+
+                            <CheckBox Grid.Column="0" x:Name="RecursiveCheck" Content="包含子目录"
+                                      Style="{StaticResource PclCheck}" IsChecked="True"
+                                      VerticalAlignment="Center" Margin="0,0,18,0"/>
+                            <CheckBox Grid.Column="1" x:Name="OverwriteCheck" Content="覆盖已存在"
+                                      Style="{StaticResource PclCheck}" VerticalAlignment="Center"
+                                      Margin="0,0,18,0"/>
+
+                            <TextBlock Grid.Column="2" Text="同时转换" Style="{StaticResource FieldLabel}"
+                                       Margin="0,0,12,0"/>
+                            <Slider Grid.Column="3" x:Name="WorkerSlider" Minimum="1" Maximum="8" Value="4"
+                                    TickFrequency="1" IsSnapToTickEnabled="True" VerticalAlignment="Center"
+                                    Margin="0,0,12,0" Width="240" HorizontalAlignment="Left"
+                                    ValueChanged="WorkerSlider_ValueChanged"/>
+                            <Border Grid.Column="4" Background="#EEF3FB" CornerRadius="6" Padding="9,3"
+                                    VerticalAlignment="Center">
+                                <TextBlock x:Name="WorkerText" Text="4 个进程" Foreground="#2B69C9"
+                                           FontWeight="SemiBold"/>
+                            </Border>
+                        </Grid>
+                    </StackPanel>
+                </Border>
+
+                <!-- 日志 -->
+                <Border Grid.Row="3" Style="{StaticResource Card}" Margin="0,12,0,0" Padding="10,10,10,8">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="*"/>
+                        </Grid.RowDefinitions>
+
+                        <DockPanel Grid.Row="0" Margin="2,0,2,8">
+                            <TextBlock DockPanel.Dock="Right" x:Name="ProgressText" Text="0 / 0"
+                                       MinWidth="86" TextAlignment="Right" VerticalAlignment="Center"
+                                       Foreground="{StaticResource TextSub}"/>
+                            <TextBlock x:Name="ScanText" Text="尚未扫描"
+                                       Foreground="{StaticResource TextSub}" VerticalAlignment="Center"/>
+                        </DockPanel>
+
+                        <ProgressBar Grid.Row="1" x:Name="Progress" Style="{StaticResource PclProgress}"
+                                     Minimum="0" Maximum="1" Value="0" Margin="2,0,2,10"/>
+
+                        <TextBox Grid.Row="2" x:Name="LogBox" Style="{StaticResource PclTextArea}"
+                                 IsReadOnly="True" AcceptsReturn="True" TextWrapping="Wrap"
+                                 VerticalScrollBarVisibility="Visible"
+                                 HorizontalScrollBarVisibility="Disabled"
+                                 FontFamily="Consolas" FontSize="12" MinHeight="64"/>
+                    </Grid>
+                </Border>
+            </Grid>
+
+            <!-- ============ 底部操作条 ============ -->
+            <Border Grid.Row="2" Background="White" BorderBrush="{StaticResource Line}"
+                    BorderThickness="0,1,0,0">
+                <Grid Margin="16,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+
+                    <TextBlock Grid.Column="0" x:Name="StatusText" Text="就绪" VerticalAlignment="Center"
+                               Foreground="#5A6579" FontSize="12"/>
+                    <Button Grid.Column="1" x:Name="ScanButton" Content="扫描" Width="84" Height="28"
+                            Style="{StaticResource GhostButton}" Margin="0,0,8,0" Click="Scan_Click"/>
+                    <Button Grid.Column="2" x:Name="StartButton" Content="开始转换" Width="112" Height="28"
+                            Style="{StaticResource PclButton}" Margin="0,0,8,0" Click="Start_Click"/>
+                    <Button Grid.Column="3" x:Name="CancelButton" Content="取消" Width="84" Height="28"
+                            Style="{StaticResource GhostButton}" IsEnabled="False" Click="Cancel_Click"/>
+                </Grid>
+            </Border>
+        </Grid>
+    </Border>
+</Window>

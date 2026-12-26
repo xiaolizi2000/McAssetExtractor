@@ -1,0 +1,431 @@
+﻿<Window x:Class="McAssetExtractor.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:shell="clr-namespace:System.Windows.Shell;assembly=PresentationFramework"
+        Title="Minecraft 资源提取器 — 散列文件还原"
+        Height="796" Width="1000"
+        MinHeight="680" MinWidth="880"
+        WindowStartupLocation="CenterScreen"
+        WindowStyle="None" ResizeMode="CanResize"
+        Icon="Assets/app-icon.png"
+        StateChanged="Window_StateChanged"
+        FontFamily="Microsoft YaHei UI" FontSize="13"
+        Background="#F4F6F9" Foreground="#1F2430">
+
+    <shell:WindowChrome.WindowChrome>
+        <shell:WindowChrome CaptionHeight="0" ResizeBorderThickness="6"
+                            GlassFrameThickness="0" CornerRadius="0"
+                            UseAeroCaptionButtons="False"/>
+    </shell:WindowChrome.WindowChrome>
+
+    <Window.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="Theme.xaml"/>
+            </ResourceDictionary.MergedDictionaries>
+        </ResourceDictionary>
+    </Window.Resources>
+
+    <Border Background="#F4F6F9" CornerRadius="10" BorderBrush="#DDE3EC" BorderThickness="1">
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="44"/>
+                <RowDefinition Height="*"/>
+                <RowDefinition Height="34"/>
+            </Grid.RowDefinitions>
+
+            <!-- ============ 标题栏 ============ -->
+            <Grid Grid.Row="0" Background="White" MouseLeftButtonDown="TitleBar_MouseLeftButtonDown">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+
+                <StackPanel Grid.Column="0" Orientation="Horizontal" Margin="14,0,0,0"
+                            VerticalAlignment="Center">
+                    <Image Source="Assets/app-icon.png" Width="22" Height="22"
+                           RenderOptions.BitmapScalingMode="HighQuality" VerticalAlignment="Center"/>
+                    <TextBlock Text="Minecraft 资源提取器" FontSize="13" FontWeight="SemiBold"
+                               Margin="9,0,0,0" VerticalAlignment="Center"/>
+                    <TextBlock Text="散列文件还原" Foreground="{StaticResource TextSub}" FontSize="12"
+                               Margin="8,0,0,0" VerticalAlignment="Center"/>
+                </StackPanel>
+
+                <StackPanel Grid.Column="2" Orientation="Horizontal" Margin="0,6,6,0"
+                            shell:WindowChrome.IsHitTestVisibleInChrome="True">
+                    <Button Style="{StaticResource CaptionButton}" Content="&#xE921;" ToolTip="最小化"
+                            Click="Minimize_Click"/>
+                    <Button x:Name="MaxButton" Style="{StaticResource CaptionButton}" Content="&#xE922;" ToolTip="最大化"
+                            Click="Maximize_Click"/>
+                    <Button Style="{StaticResource CloseButton}" Content="&#xE8BB;" ToolTip="关闭"
+                            Click="CloseWindow_Click"/>
+                </StackPanel>
+            </Grid>
+
+            <!-- ============ 主体 ============ -->
+            <Grid Grid.Row="1">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="188"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+
+                <!-- 左侧导航 -->
+                <Border Grid.Column="0" Background="White" BorderBrush="{StaticResource Line}"
+                        BorderThickness="0,0,1,0">
+                    <DockPanel>
+                        <StackPanel DockPanel.Dock="Bottom" Margin="0,0,0,10">
+                            <TextBlock Text="v1.0 · .NET 8" Foreground="#A9B3C2" FontSize="11"
+                                       Margin="24,0,0,0"/>
+                        </StackPanel>
+
+                        <StackPanel Margin="0,8,0,0">
+                            <RadioButton x:Name="NavExtract" Style="{StaticResource NavItem}"
+                                         Content="▣   资源提取" IsChecked="True" Tag="extract"
+                                         Checked="Nav_Checked"/>
+                            <RadioButton x:Name="NavAbout" Style="{StaticResource NavItem}"
+                                         Content="ⓘ   关于" Tag="about" Checked="Nav_Checked"/>
+                            <Border Height="1" Background="#EEF1F6" Margin="18,8,18,8"/>
+                            <Button Style="{StaticResource NavButton}" Content="♫   音频转换…"
+                                    ToolTip="打开 OGG → MP3 / WAV 转换窗口"
+                                    Click="OpenConverter_Click"/>
+                            <Button Style="{StaticResource NavButton}" Content="↗   打开输出目录"
+                                    Click="OpenOutput_Click"/>
+                        </StackPanel>
+                    </DockPanel>
+                </Border>
+
+                <!-- 内容 -->
+                <Grid Grid.Column="1" Margin="16,14,16,12">
+
+                    <!-- ========== 提取页 ========== -->
+                    <Grid x:Name="PageExtract">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="2.6*" MinHeight="140"/>
+                            <RowDefinition Height="1.9*" MinHeight="118"/>
+                        </Grid.RowDefinitions>
+
+                        <!-- 路径卡片 -->
+                        <Border Grid.Row="0" Style="{StaticResource Card}">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="108"/>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="Auto"/>
+                                </Grid.RowDefinitions>
+
+                                <TextBlock Grid.Row="0" Grid.Column="0" Text="objects 目录"
+                                           Style="{StaticResource FieldLabel}" Margin="0,0,10,8"/>
+                                <TextBox Grid.Row="0" Grid.Column="1" x:Name="ObjectsDirBox"
+                                         Style="{StaticResource PclTextBox}" Margin="0,0,8,8"/>
+                                <Button Grid.Row="0" Grid.Column="2" Content="浏览…" Width="84"
+                                        Style="{StaticResource GhostButton}" Height="30" Margin="0,0,0,8"
+                                        Click="BrowseObjects_Click"/>
+
+                                <TextBlock Grid.Row="1" Grid.Column="0" Text="asset index"
+                                           Style="{StaticResource FieldLabel}" Margin="0,0,10,8"/>
+                                <TextBox Grid.Row="1" Grid.Column="1" x:Name="IndexFileBox"
+                                         Style="{StaticResource PclTextBox}" Margin="0,0,8,8"
+                                         TextChanged="IndexFileBox_TextChanged"/>
+                                <Button Grid.Row="1" Grid.Column="2" Content="浏览…" Width="84"
+                                        Style="{StaticResource GhostButton}" Height="30" Margin="0,0,0,8"
+                                        Click="BrowseIndex_Click"/>
+
+                                <TextBlock Grid.Row="2" Grid.Column="0" Text="游戏版本"
+                                           Style="{StaticResource FieldLabel}" Margin="0,0,10,8"/>
+                                <ComboBox Grid.Row="2" Grid.Column="1" x:Name="VersionCombo"
+                                          Style="{StaticResource PclCombo}" Margin="0,0,8,8"
+                                          DisplayMemberPath="Label" IsTextSearchEnabled="True"
+                                          ToolTip="列出本地 indexes 里已有的索引；点右侧按钮可拉取线上版本"
+                                          SelectionChanged="VersionCombo_SelectionChanged"/>
+                                <Button Grid.Row="2" Grid.Column="2" x:Name="FetchVersionsButton"
+                                        Content="获取线上版本" Width="110" Height="30"
+                                        Style="{StaticResource GhostButton}" Margin="0,0,0,8"
+                                        Click="FetchVersions_Click"/>
+
+                                <TextBlock Grid.Row="3" Grid.Column="0" Text="输出目录"
+                                           Style="{StaticResource FieldLabel}" Margin="0,0,10,0"/>
+                                <TextBox Grid.Row="3" Grid.Column="1" x:Name="OutputDirBox"
+                                         Style="{StaticResource PclTextBox}" Margin="0,0,8,0"
+                                         TextChanged="OutputDirBox_TextChanged"/>
+                                <Button Grid.Row="3" Grid.Column="2" Content="浏览…" Width="84"
+                                        Style="{StaticResource GhostButton}" Height="30"
+                                        Click="BrowseOutput_Click"/>
+                            </Grid>
+                        </Border>
+
+                        <!-- 选项卡片 -->
+                        <Border Grid.Row="1" Style="{StaticResource Card}" Margin="0,12,0,0">
+                            <StackPanel>
+                                <!-- 分类 + 勾选 + 开始/取消 -->
+                                <DockPanel LastChildFill="False">
+                                    <Button DockPanel.Dock="Right" x:Name="CancelButton" Content="取消"
+                                            Width="92" Margin="8,0,0,0" IsEnabled="False"
+                                            Style="{StaticResource GhostButton}" Click="Cancel_Click"/>
+                                    <Button DockPanel.Dock="Right" x:Name="StartButton" Content="开始提取"
+                                            Width="116" Margin="8,0,0,0"
+                                            Style="{StaticResource PclButton}" Click="Start_Click"/>
+
+                                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                        <TextBlock Text="分类" Style="{StaticResource FieldLabel}"
+                                                   Margin="0,0,8,0"/>
+                                        <ComboBox x:Name="CategoryCombo" Width="168"
+                                                  Style="{StaticResource PclCombo}"
+                                                  SelectedIndex="0"
+                                                  SelectionChanged="FilterChanged">
+                                            <ComboBoxItem Content="全部资源"/>
+                                            <ComboBoxItem Content="声音与音乐 (sounds/)"/>
+                                            <ComboBoxItem Content="语言文件 (lang/)"/>
+                                            <ComboBoxItem Content="字体 (font/)"/>
+                                            <ComboBoxItem Content="贴图 (textures/)"/>
+                                            <ComboBoxItem Content="其他"/>
+                                        </ComboBox>
+                                    </StackPanel>
+                                </DockPanel>
+
+                                <!-- 勾选单独一行：窗口变窄时不会把按钮挤出去 -->
+                                <WrapPanel Margin="0,12,0,0">
+                                    <CheckBox x:Name="KeepTreeCheck" Content="保留目录结构"
+                                              Style="{StaticResource PclCheck}" IsChecked="True"
+                                              Margin="0,0,20,0" VerticalAlignment="Center"/>
+                                    <CheckBox x:Name="VerifyCheck" Content="校验 SHA-1"
+                                              Style="{StaticResource PclCheck}" IsChecked="True"
+                                              Margin="0,0,20,0" VerticalAlignment="Center"/>
+                                    <CheckBox x:Name="OverwriteCheck" Content="覆盖已存在"
+                                              Style="{StaticResource PclCheck}"
+                                              Margin="0,0,20,0" VerticalAlignment="Center"/>
+                                </WrapPanel>
+
+                                <!-- 搜索 -->
+                                <Grid Margin="0,12,0,0">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="108"/>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+
+                                    <TextBlock Grid.Column="0" Text="搜索资源"
+                                               Style="{StaticResource FieldLabel}" Margin="0,0,10,0"/>
+
+                                    <Grid Grid.Column="1">
+                                        <TextBox x:Name="FilterBox" Style="{StaticResource PclTextBox}"
+                                                 TextChanged="FilterBox_TextChanged"/>
+                                        <TextBlock x:Name="FilterHint" Margin="11,0,0,0"
+                                                   VerticalAlignment="Center" IsHitTestVisible="False"
+                                                   Foreground="#A6B0BF"
+                                                   Text="搜名称或路径：中文 · 唱片 · lang/zh_cn · *.ogg · sounds/music/menu（分号分隔多个）"/>
+                                    </Grid>
+
+                                    <TextBlock Grid.Column="2" x:Name="PreviewText" MinWidth="76"
+                                               Margin="10,0,0,0" VerticalAlignment="Center"
+                                               TextAlignment="Right" Foreground="{StaticResource TextSub}"/>
+                                </Grid>
+
+                                <!-- 线程滑块 -->
+                                <Grid Margin="0,12,0,0">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="108"/>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+
+                                    <TextBlock Grid.Column="0" Text="下载线程"
+                                               Style="{StaticResource FieldLabel}" Margin="0,0,10,0"/>
+                                    <Slider Grid.Column="1" x:Name="ThreadSlider" Minimum="1" Maximum="32"
+                                            Value="8" TickFrequency="1" IsSnapToTickEnabled="True"
+                                            VerticalAlignment="Center" Margin="0,0,12,0"
+                                            ToolTip="并发线程数：本地复制和网络下载同时开这么多路。网络好可调到 16–24；线程过多可能被服务器限速"
+                                            ValueChanged="ThreadSlider_ValueChanged"/>
+                                    <Border Grid.Column="2" Background="#EEF3FB" CornerRadius="6"
+                                            Padding="9,3" VerticalAlignment="Center">
+                                        <TextBlock x:Name="ThreadValueText" Text="8" MinWidth="26"
+                                                   TextAlignment="Center" Foreground="#2B69C9"
+                                                   FontWeight="SemiBold"/>
+                                    </Border>
+                                </Grid>
+
+                                <!-- 版本文件夹 -->
+                                <Grid Margin="0,12,0,0">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="108"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+
+                                    <TextBlock Grid.Column="0" Text="版本隔离"
+                                               Style="{StaticResource FieldLabel}" Margin="0,0,10,0"/>
+                                    <CheckBox Grid.Column="1" x:Name="VersionFolderCheck" Content="按版本分子文件夹"
+                                              Style="{StaticResource PclCheck}" IsChecked="True"
+                                              VerticalAlignment="Center"
+                                              ToolTip="勾选后输出到「输出目录\游戏版本\…」，不同版本的资源不会混在一起"
+                                              Checked="VersionFolderCheck_Changed"
+                                              Unchecked="VersionFolderCheck_Changed"/>
+                                    <TextBlock Grid.Column="2" x:Name="VersionFolderPreview" Margin="12,0,0,0"
+                                               VerticalAlignment="Center" Foreground="{StaticResource TextSub}"
+                                               TextTrimming="CharacterEllipsis"/>
+                                </Grid>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- 进度 -->
+                        <Grid Grid.Row="2" Margin="2,14,2,0">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <ProgressBar x:Name="Progress" Grid.Column="0"
+                                         Style="{StaticResource PclProgress}"
+                                         Minimum="0" Maximum="1" Value="0"/>
+                            <TextBlock x:Name="ProgressText" Grid.Column="1" Text="0 / 0"
+                                       Margin="12,0,0,0" VerticalAlignment="Center" MinWidth="96"
+                                       TextAlignment="Right" Foreground="{StaticResource TextSub}"/>
+                        </Grid>
+
+                        <!-- 匹配结果 -->
+                        <Border Grid.Row="3" Style="{StaticResource Card}" Margin="0,12,0,0" Padding="8,10,8,8">
+                            <Grid>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="*"/>
+                                </Grid.RowDefinitions>
+
+                                <DockPanel Grid.Row="0" Margin="6,0,6,6">
+                                    <TextBlock DockPanel.Dock="Right" x:Name="ResultCountText"
+                                               Foreground="{StaticResource TextSub}"/>
+                                    <TextBlock Text="匹配结果" FontWeight="SemiBold"/>
+                                    <TextBlock Text="　双击一行 = 只提取这一条" Foreground="#A6B0BF"
+                                               FontSize="12"/>
+                                </DockPanel>
+
+                                <ListBox Grid.Row="1" x:Name="ResultsList"
+                                         BorderThickness="0" Background="Transparent"
+                                         ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                                         VirtualizingPanel.IsVirtualizing="True"
+                                         VirtualizingPanel.VirtualizationMode="Recycling"
+                                         MouseDoubleClick="ResultsList_MouseDoubleClick">
+                                    <ListBox.ItemContainerStyle>
+                                        <Style TargetType="ListBoxItem">
+                                            <Setter Property="Padding" Value="8,3"/>
+                                            <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+                                            <Setter Property="Template">
+                                                <Setter.Value>
+                                                    <ControlTemplate TargetType="ListBoxItem">
+                                                        <Border x:Name="bd" Background="Transparent"
+                                                                CornerRadius="6"
+                                                                Padding="{TemplateBinding Padding}">
+                                                            <ContentPresenter/>
+                                                        </Border>
+                                                        <ControlTemplate.Triggers>
+                                                            <Trigger Property="IsMouseOver" Value="True">
+                                                                <Setter TargetName="bd" Property="Background" Value="#F4F7FC"/>
+                                                            </Trigger>
+                                                            <Trigger Property="IsSelected" Value="True">
+                                                                <Setter TargetName="bd" Property="Background" Value="#E8F1FF"/>
+                                                            </Trigger>
+                                                        </ControlTemplate.Triggers>
+                                                    </ControlTemplate>
+                                                </Setter.Value>
+                                            </Setter>
+                                        </Style>
+                                    </ListBox.ItemContainerStyle>
+                                    <ListBox.ItemTemplate>
+                                        <DataTemplate>
+                                            <Grid>
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="Auto"/>
+                                                    <ColumnDefinition Width="*"/>
+                                                    <ColumnDefinition Width="Auto"/>
+                                                </Grid.ColumnDefinitions>
+
+                                                <TextBlock Grid.Column="0" Text="{Binding Name}"
+                                                           VerticalAlignment="Center"/>
+                                                <TextBlock Grid.Column="1" Text="{Binding Path}"
+                                                           Margin="12,0,0,0" VerticalAlignment="Center"
+                                                           Foreground="#A0AAB9" FontSize="11"
+                                                           TextTrimming="CharacterEllipsis"/>
+                                                <TextBlock Grid.Column="2" Text="{Binding Size}"
+                                                           Margin="12,0,6,0" VerticalAlignment="Center"
+                                                           Foreground="#B7C0CD" FontSize="11"/>
+                                            </Grid>
+                                        </DataTemplate>
+                                    </ListBox.ItemTemplate>
+                                </ListBox>
+                            </Grid>
+                        </Border>
+
+                        <!-- 日志 -->
+                        <Border Grid.Row="4" Style="{StaticResource Card}" Margin="0,12,0,0" Padding="8,10,8,8">
+                            <Grid>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="*"/>
+                                </Grid.RowDefinitions>
+                                <TextBlock Grid.Row="0" Text="运行日志" FontWeight="SemiBold"
+                                           Margin="6,0,0,6"/>
+                                <TextBox Grid.Row="1" x:Name="LogBox"
+                                         Style="{StaticResource PclTextArea}"
+                                         IsReadOnly="True" IsReadOnlyCaretVisible="False"
+                                         AcceptsReturn="True" TextWrapping="Wrap"
+                                         VerticalScrollBarVisibility="Visible"
+                                         HorizontalScrollBarVisibility="Disabled"
+                                         Foreground="#39445A" Background="#FBFCFE"
+                                         FontFamily="Consolas" FontSize="12"/>
+                            </Grid>
+                        </Border>
+                    </Grid>
+
+                    <!-- ========== 关于页 ========== -->
+                    <Grid x:Name="PageAbout" Visibility="Collapsed" VerticalAlignment="Top">
+                        <Border Style="{StaticResource Card}" Padding="24,20">
+                            <StackPanel>
+                                <StackPanel Orientation="Horizontal">
+                                    <Image Source="Assets/app-icon.png" Width="48" Height="48"
+                                           RenderOptions.BitmapScalingMode="HighQuality"/>
+                                    <StackPanel Margin="14,0,0,0" VerticalAlignment="Center">
+                                        <TextBlock Text="McAssetExtractor" FontSize="18" FontWeight="Bold"/>
+                                        <TextBlock Text="Minecraft Java 版散列文件还原工具 · v1.0 · .NET 8 / WPF"
+                                                   Foreground="{StaticResource TextSub}" Margin="0,3,0,0"/>
+                                    </StackPanel>
+                                </StackPanel>
+
+                                <Border Height="1" Background="#EEF1F6" Margin="0,18,0,16"/>
+
+                                <TextBlock TextWrapping="Wrap" LineHeight="22" Foreground="#39445A"
+                                           Text="按 asset index 把 assets/objects 里的 SHA-1 散列文件还原成原始文件名与目录结构：本地已有直接复制，缺失的从 resources.download.minecraft.net 下载并可选校验 SHA-1。"/>
+
+                                <TextBlock Text="要点" FontWeight="SemiBold" Margin="0,18,0,8"/>
+                                <TextBlock TextWrapping="Wrap" LineHeight="23" Foreground="#4B5668"
+                                           Text="· 资源名称取自游戏自带 sounds.json 字幕与 lang 语言文件&#x0a;· 支持按分类、关键词（含 * ? 通配）点对点提取&#x0a;· 输出可按游戏版本隔离，不同版本互不覆盖&#x0a;· 多线程并发，音频可一键转 MP3 / WAV"/>
+                            </StackPanel>
+                        </Border>
+                    </Grid>
+                </Grid>
+            </Grid>
+
+            <!-- ============ 状态栏 ============ -->
+            <Border Grid.Row="2" Background="White" BorderBrush="{StaticResource Line}"
+                    BorderThickness="0,1,0,0">
+                <Grid Margin="16,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <TextBlock x:Name="StatsText" Grid.Column="0" Text="就绪"
+                               VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
+                               Foreground="#5A6579" FontSize="12"/>
+                    <TextBlock Grid.Column="1" Text="objects 目录默认取 %AppData%\.minecraft\assets"
+                               VerticalAlignment="Center" Foreground="#AEB7C6" FontSize="11"/>
+                </Grid>
+            </Border>
+        </Grid>
+    </Border>
+</Window>

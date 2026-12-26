@@ -1,0 +1,22 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <!-- .NET 6 or later: net6.0-windows / net7.0-windows / net8.0-windows all work -->
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+    <AssemblyName>McAssetExtractorEnglish</AssemblyName>
+    <RootNamespace>McAssetExtractor</RootNamespace>
+    <!-- Program icon in the taskbar / Explorer -->
+    <ApplicationIcon>Assets\app.ico</ApplicationIcon>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Icon bitmap shown in the title bar and on the About page -->
+    <Resource Include="Assets\app-icon.png" />
+  </ItemGroup>
+
+</Project>

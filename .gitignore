@@ -1,0 +1,20 @@
+# build output
+bin/
+obj/
+dist/
+.vs/
+
+# packaged archives
+*.zip
+
+# user / IDE junk
+*.user
+*.suo
+.idea/
+
+# OS
+Thumbs.db
+desktop.ini
+
+# desktop preview images (docs/ holds the versions used by README)
+/*.png

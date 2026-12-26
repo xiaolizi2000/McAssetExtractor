@@ -1,0 +1,228 @@
+﻿<Window x:Class="McAssetExtractor.ConvertWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:shell="clr-namespace:System.Windows.Shell;assembly=PresentationFramework"
+        Title="Audio converter — OGG → MP3 / WAV" Height="632" Width="876"
+        MinHeight="560" MinWidth="760"
+        WindowStartupLocation="CenterOwner"
+        WindowStyle="None" ResizeMode="CanResize"
+        Icon="Assets/app-icon.png"
+        StateChanged="Window_StateChanged"
+        FontFamily="Segoe UI" FontSize="13"
+        Background="#F4F6F9" Foreground="#1F2430">
+
+    <shell:WindowChrome.WindowChrome>
+        <shell:WindowChrome CaptionHeight="0" ResizeBorderThickness="6"
+                            GlassFrameThickness="0" CornerRadius="0"
+                            UseAeroCaptionButtons="False"/>
+    </shell:WindowChrome.WindowChrome>
+
+    <Window.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="Theme.xaml"/>
+            </ResourceDictionary.MergedDictionaries>
+        </ResourceDictionary>
+    </Window.Resources>
+
+    <Border Background="#F4F6F9" CornerRadius="10" BorderBrush="#DDE3EC" BorderThickness="1">
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="44"/>
+                <RowDefinition Height="*"/>
+                <RowDefinition Height="34"/>
+            </Grid.RowDefinitions>
+
+            <!-- ============ Title bar ============ -->
+            <Grid Grid.Row="0" Background="White" MouseLeftButtonDown="TitleBar_MouseLeftButtonDown">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+
+                <StackPanel Grid.Column="0" Orientation="Horizontal" Margin="14,0,0,0"
+                            VerticalAlignment="Center">
+                    <Image Source="Assets/app-icon.png" Width="22" Height="22"
+                           RenderOptions.BitmapScalingMode="HighQuality" VerticalAlignment="Center"/>
+                    <TextBlock Text="Audio converter" FontSize="13" FontWeight="SemiBold" Margin="9,0,0,0"
+                               VerticalAlignment="Center"/>
+                    <TextBlock Text="OGG → MP3 / WAV" Foreground="{StaticResource TextSub}" FontSize="12"
+                               Margin="8,0,0,0" VerticalAlignment="Center"/>
+                </StackPanel>
+
+                <StackPanel Grid.Column="2" Orientation="Horizontal" Margin="0,6,6,0"
+                            shell:WindowChrome.IsHitTestVisibleInChrome="True">
+                    <Button Style="{StaticResource CaptionButton}" Content="&#xE921;" ToolTip="Minimize"
+                            Click="Minimize_Click"/>
+                    <Button x:Name="MaxButton" Style="{StaticResource CaptionButton}" Content="&#xE922;"
+                            ToolTip="Maximize" Click="Maximize_Click"/>
+                    <Button Style="{StaticResource CloseButton}" Content="&#xE8BB;" ToolTip="Close"
+                            Click="CloseWindow_Click"/>
+                </StackPanel>
+            </Grid>
+
+            <!-- ============ Content ============ -->
+            <Grid Grid.Row="1" Margin="16,14,16,12">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*" MinHeight="150"/>
+                </Grid.RowDefinitions>
+
+                <!-- Folders and format -->
+                <Border Grid.Row="0" Style="{StaticResource Card}">
+                    <StackPanel>
+                        <TextBlock Text="Folders and format" Style="{StaticResource CardTitle}"/>
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="104"/>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                            </Grid.RowDefinitions>
+
+                            <TextBlock Grid.Row="0" Grid.Column="0" Text="Source folder"
+                                       Style="{StaticResource FieldLabel}" Margin="0,0,10,8"/>
+                            <TextBox Grid.Row="0" Grid.Column="1" x:Name="SourceBox"
+                                     Style="{StaticResource PclTextBox}" Margin="0,0,8,8"
+                                     TextChanged="SourceBox_TextChanged"/>
+                            <Button Grid.Row="0" Grid.Column="2" Content="Browse…" Width="84"
+                                    Style="{StaticResource GhostButton}" Height="30" Margin="0,0,0,8"
+                                    Click="BrowseSource_Click"/>
+
+                            <TextBlock Grid.Row="1" Grid.Column="0" Text="Output folder"
+                                       Style="{StaticResource FieldLabel}" Margin="0,0,10,8"/>
+                            <TextBox Grid.Row="1" Grid.Column="1" x:Name="OutputBox"
+                                     Style="{StaticResource PclTextBox}" Margin="0,0,8,8"/>
+                            <Button Grid.Row="1" Grid.Column="2" Content="Browse…" Width="84"
+                                    Style="{StaticResource GhostButton}" Height="30" Margin="0,0,0,8"
+                                    Click="BrowseOutput_Click"/>
+
+                            <TextBlock Grid.Row="2" Grid.Column="0" Text="Target format"
+                                       Style="{StaticResource FieldLabel}" Margin="0,0,10,0"/>
+                            <ComboBox Grid.Row="2" Grid.Column="1" x:Name="FormatCombo" Width="340"
+                                      HorizontalAlignment="Left" Style="{StaticResource PclCombo}">
+                                <ComboBoxItem Content="MP3 (small files, recommended)" IsSelected="True"/>
+                                <ComboBoxItem Content="WAV (lossless PCM, large files)"/>
+                            </ComboBox>
+                        </Grid>
+                    </StackPanel>
+                </Border>
+
+                <!-- ffmpeg -->
+                <Border Grid.Row="1" Style="{StaticResource Card}" Margin="0,12,0,0">
+                    <StackPanel>
+                        <TextBlock Text="ffmpeg (transcoding engine)" Style="{StaticResource CardTitle}"/>
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+
+                            <TextBox Grid.Column="0" x:Name="FfmpegBox" Style="{StaticResource PclTextBox}"
+                                     Margin="0,0,8,0"/>
+                            <Button Grid.Column="1" Content="Browse…" Width="84" Height="30"
+                                    Style="{StaticResource GhostButton}" Margin="0,0,6,0"
+                                    Click="BrowseFfmpeg_Click"/>
+                            <Button Grid.Column="2" x:Name="GetFfmpegButton" Content="Get ffmpeg (21 MB)"
+                                    Width="186" Height="30" Style="{StaticResource GhostButton}"
+                                    Click="GetFfmpeg_Click"/>
+                        </Grid>
+                    </StackPanel>
+                </Border>
+
+                <!-- Options -->
+                <Border Grid.Row="2" Style="{StaticResource Card}" Margin="0,12,0,0">
+                    <StackPanel>
+                        <TextBlock Text="Options" Style="{StaticResource CardTitle}"/>
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+
+                            <CheckBox Grid.Column="0" x:Name="RecursiveCheck" Content="Include sub-folders"
+                                      Style="{StaticResource PclCheck}" IsChecked="True"
+                                      VerticalAlignment="Center" Margin="0,0,18,0"/>
+                            <CheckBox Grid.Column="1" x:Name="OverwriteCheck" Content="Overwrite existing"
+                                      Style="{StaticResource PclCheck}" VerticalAlignment="Center"
+                                      Margin="0,0,18,0"/>
+
+                            <TextBlock Grid.Column="2" Text="Convert at once" Style="{StaticResource FieldLabel}"
+                                       Margin="0,0,12,0"/>
+                            <Slider Grid.Column="3" x:Name="WorkerSlider" Minimum="1" Maximum="8" Value="4"
+                                    TickFrequency="1" IsSnapToTickEnabled="True" VerticalAlignment="Center"
+                                    Margin="0,0,12,0" Width="240" HorizontalAlignment="Left"
+                                    ValueChanged="WorkerSlider_ValueChanged"/>
+                            <Border Grid.Column="4" Background="#EEF3FB" CornerRadius="6" Padding="9,3"
+                                    VerticalAlignment="Center">
+                                <TextBlock x:Name="WorkerText" Text="4 processes" Foreground="#2B69C9"
+                                           FontWeight="SemiBold"/>
+                            </Border>
+                        </Grid>
+                    </StackPanel>
+                </Border>
+
+                <!-- Log -->
+                <Border Grid.Row="3" Style="{StaticResource Card}" Margin="0,12,0,0" Padding="10,10,10,8">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="*"/>
+                        </Grid.RowDefinitions>
+
+                        <DockPanel Grid.Row="0" Margin="2,0,2,8">
+                            <TextBlock DockPanel.Dock="Right" x:Name="ProgressText" Text="0 / 0"
+                                       MinWidth="86" TextAlignment="Right" VerticalAlignment="Center"
+                                       Foreground="{StaticResource TextSub}"/>
+                            <TextBlock x:Name="ScanText" Text="Not scanned yet"
+                                       Foreground="{StaticResource TextSub}" VerticalAlignment="Center"/>
+                        </DockPanel>
+
+                        <ProgressBar Grid.Row="1" x:Name="Progress" Style="{StaticResource PclProgress}"
+                                     Minimum="0" Maximum="1" Value="0" Margin="2,0,2,10"/>
+
+                        <TextBox Grid.Row="2" x:Name="LogBox" Style="{StaticResource PclTextArea}"
+                                 IsReadOnly="True" AcceptsReturn="True" TextWrapping="Wrap"
+                                 VerticalScrollBarVisibility="Visible"
+                                 HorizontalScrollBarVisibility="Disabled"
+                                 FontFamily="Consolas" FontSize="12" MinHeight="64"/>
+                    </Grid>
+                </Border>
+            </Grid>
+
+            <!-- ============ Bottom action bar ============ -->
+            <Border Grid.Row="2" Background="White" BorderBrush="{StaticResource Line}"
+                    BorderThickness="0,1,0,0">
+                <Grid Margin="16,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+
+                    <TextBlock Grid.Column="0" x:Name="StatusText" Text="Ready" VerticalAlignment="Center"
+                               Foreground="#5A6579" FontSize="12"/>
+                    <Button Grid.Column="1" x:Name="ScanButton" Content="Scan" Width="84" Height="28"
+                            Style="{StaticResource GhostButton}" Margin="0,0,8,0" Click="Scan_Click"/>
+                    <Button Grid.Column="2" x:Name="StartButton" Content="Convert now" Width="124" Height="28"
+                            Style="{StaticResource PclButton}" Margin="0,0,8,0" Click="Start_Click"/>
+                    <Button Grid.Column="3" x:Name="CancelButton" Content="Cancel" Width="84" Height="28"
+                            Style="{StaticResource GhostButton}" IsEnabled="False" Click="Cancel_Click"/>
+                </Grid>
+            </Border>
+        </Grid>
+    </Border>
+</Window>

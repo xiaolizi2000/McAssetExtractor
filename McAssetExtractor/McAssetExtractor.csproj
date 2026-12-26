@@ -1,0 +1,22 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <!-- .NET 6 及以上均可：net6.0-windows / net7.0-windows / net8.0-windows 都行 -->
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+    <AssemblyName>McAssetExtractor</AssemblyName>
+    <RootNamespace>McAssetExtractor</RootNamespace>
+    <!-- 任务栏 / 资源管理器里显示的程序图标 -->
+    <ApplicationIcon>Assets\app.ico</ApplicationIcon>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- 标题栏与关于页里显示的图标位图 -->
+    <Resource Include="Assets\app-icon.png" />
+  </ItemGroup>
+
+</Project>
