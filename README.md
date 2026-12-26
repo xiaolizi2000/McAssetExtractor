@@ -44,6 +44,26 @@ docs/                        截图
 
 `Core/` 下各文件职责：`AssetIndex`（读索引）、`LocalAssetIndex`（扫描本地散列并建 HashSet）、`AssetFilter`（关键词/通配过滤）、`PathMapper`（逻辑路径 → 输出路径）、`AssetNaming` + `SoundNameTable`（本地化名称）、`AssetExtractor`（并发复制/下载主流程）、`VersionCatalog`（版本清单与索引下载）、`AudioConverter` + `FfmpegProvider`（ffmpeg 调用与获取）。
 
+## 安装包
+
+不想自己构建，直接装现成的：**[McAssetExtractor-Setup-1.0.0.msi](McAssetExtractor-Setup-1.0.0.msi)**（约 1.9 MB）。
+
+一次装好中英两个版本，装完即可从桌面或开始菜单启动：
+
+| 项目 | 位置 |
+| --- | --- |
+| 程序 | `C:\Program Files\McAssetExtractor\`（`zh\`、`en\` 两个子目录） |
+| 快捷方式 | 公共桌面 + 开始菜单：`McAssetExtractor（中文）`、`McAssetExtractor (English)` |
+| 卸载 | 设置 → 应用 → 已安装的应用 → McAssetExtractor 1.0.0 |
+
+安装为全机器模式（弹一次 UAC），装完所有用户可用。MSI 走 framework-dependent，**目标机需要 .NET 8 Desktop Runtime（x64）**；缺的时候 Windows 会在启动程序时提示。
+
+安装包工程在 [`installer/`](installer/)，用 WiX Toolset v3.14，一条命令重建：
+
+```powershell
+pwsh -NoProfile -File .\installer\build.ps1
+```
+
 ## 构建与运行
 
 需要 .NET 8 SDK。
