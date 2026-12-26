@@ -1,0 +1,27 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Wix xmlns="http://schemas.microsoft.com/wix/2006/wi">
+    <Fragment>
+        <DirectoryRef Id="EN_DIR">
+            <Component Id="cmpB476CF0672C96503E6930F5DD0408E34" Guid="3CA19757-84FD-4D1A-8618-100769AA7C49">
+                <File Id="fil1A04F8BF39A9364517C24565DABA2A3F" KeyPath="yes" Source="$(var.EnPayload)\McAssetExtractorEnglish.deps.json" />
+            </Component>
+            <Component Id="cmp6C5D883104E6C3D8DC54A81223CFF4FE" Guid="AF58B6F1-D0D4-4A1E-BE52-5F776D69A40C">
+                <File Id="fil8BD73F1D1A293846D8F9C576B19E37AF" KeyPath="yes" Source="$(var.EnPayload)\McAssetExtractorEnglish.dll" />
+            </Component>
+            <Component Id="cmp43D8A4D097D1831E7DFEAA421BA245C7" Guid="929C9DF2-10B7-4F7F-85AA-78F5E342DE06">
+                <File Id="fil870BAA9AB007965C616437B3871256DB" KeyPath="yes" Source="$(var.EnPayload)\McAssetExtractorEnglish.exe" />
+            </Component>
+            <Component Id="cmpF5527EA1C3068CDEF4810457BBE32DEB" Guid="AA3228AA-39FC-4D1C-96F1-BACEFAEFC92A">
+                <File Id="fil1147B0381FB1A1C90651A853E8DB0E04" KeyPath="yes" Source="$(var.EnPayload)\McAssetExtractorEnglish.runtimeconfig.json" />
+            </Component>
+        </DirectoryRef>
+    </Fragment>
+    <Fragment>
+        <ComponentGroup Id="EnFiles">
+            <ComponentRef Id="cmpB476CF0672C96503E6930F5DD0408E34" />
+            <ComponentRef Id="cmp6C5D883104E6C3D8DC54A81223CFF4FE" />
+            <ComponentRef Id="cmp43D8A4D097D1831E7DFEAA421BA245C7" />
+            <ComponentRef Id="cmpF5527EA1C3068CDEF4810457BBE32DEB" />
+        </ComponentGroup>
+    </Fragment>
+</Wix>

@@ -18,3 +18,8 @@ desktop.ini
 
 # desktop preview images (docs/ holds the versions used by README)
 /*.png
+
+# installer build artifacts (the root-level MSI is kept for download)
+installer/payload/
+installer/*.wixpdb
+installer/*.msi

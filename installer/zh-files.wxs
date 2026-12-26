@@ -1,0 +1,27 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Wix xmlns="http://schemas.microsoft.com/wix/2006/wi">
+    <Fragment>
+        <DirectoryRef Id="ZH_DIR">
+            <Component Id="cmp93C5F91603F58961C4CAF533811336A8" Guid="64A6BDD6-154D-4B21-B9E9-457B675CDAF4">
+                <File Id="fil90B40651FC0826019475E97C8DB2273C" KeyPath="yes" Source="$(var.ZhPayload)\McAssetExtractor.deps.json" />
+            </Component>
+            <Component Id="cmp08C0BDEB01F1D84F61E315D59B18D6EB" Guid="5CCD7B20-F703-468F-82A0-18795045A910">
+                <File Id="fil9535578D767FC919FB6B969C81D3C43D" KeyPath="yes" Source="$(var.ZhPayload)\McAssetExtractor.dll" />
+            </Component>
+            <Component Id="cmp490102350847F0FBAC3562ACD1C6B682" Guid="9EAFCF8C-A14B-4963-88B5-546A0EC37C98">
+                <File Id="filFBE39DEB0AAD133B71D9C8E542FD683A" KeyPath="yes" Source="$(var.ZhPayload)\McAssetExtractor.exe" />
+            </Component>
+            <Component Id="cmpA0041D7690063034018BAE811C9A973C" Guid="5503CDB6-E5FD-4723-8852-4330B86F42C1">
+                <File Id="fil47D5CF1FBC2A5CFCCADA51B1C812FCF7" KeyPath="yes" Source="$(var.ZhPayload)\McAssetExtractor.runtimeconfig.json" />
+            </Component>
+        </DirectoryRef>
+    </Fragment>
+    <Fragment>
+        <ComponentGroup Id="ZhFiles">
+            <ComponentRef Id="cmp93C5F91603F58961C4CAF533811336A8" />
+            <ComponentRef Id="cmp08C0BDEB01F1D84F61E315D59B18D6EB" />
+            <ComponentRef Id="cmp490102350847F0FBAC3562ACD1C6B682" />
+            <ComponentRef Id="cmpA0041D7690063034018BAE811C9A973C" />
+        </ComponentGroup>
+    </Fragment>
+</Wix>

@@ -1,0 +1,126 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  McAssetExtractor 安装包（WiX v3 语法，用 WiX 3.14 的 candle/light 构建）
+
+  · 全机器安装：装到 %ProgramFiles%\McAssetExtractor\{zh,en}，装一次所有用户都能用
+  · 安装时会弹一次 UAC（标准做法），卸载信息写进 HKLM，可在“应用和功能”里卸载
+  · 同时安装中文版与英文版，开始菜单 / 桌面各两个快捷方式
+  · 程序文件清单由 heat.exe 生成：zh-files.wxs、en-files.wxs
+  · 运行需要 .NET 8 桌面运行时（Desktop Runtime），安装包本身不带 runtime
+-->
+<Wix xmlns="http://schemas.microsoft.com/wix/2006/wi">
+
+  <Product Id="4834680B-53DE-4972-A0D6-CCC1330D5963"
+           Name="McAssetExtractor"
+           Language="2052"
+           Version="1.0.0.0"
+           Manufacturer="xiaolizi2000"
+           UpgradeCode="A500A384-E992-4CEC-A9E3-C5004DF3BD62">
+
+    <Package InstallerVersion="500" Compressed="yes" />
+
+    <!-- 1 = 全机器安装（需要管理员），卸载项写 HKLM -->
+    <Property Id="ALLUSERS" Value="1" />
+
+    <MajorUpgrade DowngradeErrorMessage="已经安装了更新版本的 McAssetExtractor，无需再装这个旧版本。" />
+    <MediaTemplate EmbedCab="yes" />
+
+    <!-- 图标 / 卸载列表里的信息 -->
+    <Icon Id="AppIcon" SourceFile="..\McAssetExtractor\Assets\app.ico" />
+    <Property Id="ARPPRODUCTICON" Value="AppIcon" />
+    <Property Id="ARPHELPLINK" Value="https://github.com/xiaolizi2000/McAssetExtractor" />
+    <Property Id="ARPNOREPAIR" Value="1" />
+
+    <!-- 向导界面（含目录选择页、许可页） -->
+    <Property Id="WIXUI_INSTALLDIR" Value="INSTALLFOLDER" />
+    <WixVariable Id="WixUILicenseRtf" Value="License.rtf" />
+    <UIRef Id="WixUI_InstallDir" />
+
+    <!-- 目录：%ProgramFiles%\McAssetExtractor\{zh,en} -->
+    <Directory Id="TARGETDIR" Name="SourceDir">
+      <Directory Id="ProgramFiles64Folder">
+        <Directory Id="INSTALLFOLDER" Name="McAssetExtractor">
+          <Directory Id="ZH_DIR" Name="zh" />
+          <Directory Id="EN_DIR" Name="en" />
+        </Directory>
+      </Directory>
+
+      <!-- 所有用户的开始菜单 -->
+      <Directory Id="ProgramMenuFolder">
+        <Directory Id="AppMenuFolder" Name="McAssetExtractor" />
+      </Directory>
+
+      <!-- 桌面 -->
+      <Directory Id="DesktopFolder" />
+    </Directory>
+
+    <!-- 卸载时清理空目录（RemoveFolder 只删空目录） -->
+    <DirectoryRef Id="INSTALLFOLDER">
+      <Component Id="CleanupInstallFolder" Guid="7A947787-501C-49BE-9F0C-3C660E192C0D">
+        <RemoveFolder Id="RemoveInstallFolder" On="uninstall" />
+        <RegistryValue Root="HKLM" Key="Software\xiaolizi2000\McAssetExtractor"
+                       Name="install" Type="integer" Value="1" KeyPath="yes" />
+      </Component>
+    </DirectoryRef>
+
+    <DirectoryRef Id="ZH_DIR">
+      <Component Id="CleanupZhFolder" Guid="E5FE9D0A-CA8F-4EB5-B11A-B3158E29B8BC">
+        <RemoveFolder Id="RemoveZhFolder" On="uninstall" />
+        <RegistryValue Root="HKLM" Key="Software\xiaolizi2000\McAssetExtractor"
+                       Name="zh" Type="integer" Value="1" KeyPath="yes" />
+      </Component>
+    </DirectoryRef>
+
+    <DirectoryRef Id="EN_DIR">
+      <Component Id="CleanupEnFolder" Guid="4D42AB9B-231C-4C39-9FF8-9DB678103D25">
+        <RemoveFolder Id="RemoveEnFolder" On="uninstall" />
+        <RegistryValue Root="HKLM" Key="Software\xiaolizi2000\McAssetExtractor"
+                       Name="en" Type="integer" Value="1" KeyPath="yes" />
+      </Component>
+    </DirectoryRef>
+
+    <!-- 开始菜单快捷方式 -->
+    <DirectoryRef Id="AppMenuFolder">
+      <Component Id="StartMenuShortcuts" Guid="DA32E7C3-2F50-424C-B9F0-F7B1C10F5C91">
+        <Shortcut Id="ZhStartMenu" Name="McAssetExtractor（中文）"
+                  Description="把 assets/objects 里的散列资源还原成原始文件名与目录结构"
+                  Target="[ZH_DIR]McAssetExtractor.exe" WorkingDirectory="ZH_DIR"
+                  Icon="AppIcon" />
+        <Shortcut Id="EnStartMenu" Name="McAssetExtractor (English)"
+                  Description="Restore hashed assets under assets/objects to readable names"
+                  Target="[EN_DIR]McAssetExtractorEnglish.exe" WorkingDirectory="EN_DIR"
+                  Icon="AppIcon" />
+        <RemoveFolder Id="RemoveAppMenuFolder" On="uninstall" />
+        <RegistryValue Root="HKLM" Key="Software\xiaolizi2000\McAssetExtractor"
+                       Name="startmenu" Type="integer" Value="1" KeyPath="yes" />
+      </Component>
+    </DirectoryRef>
+
+    <!-- 桌面快捷方式 -->
+    <DirectoryRef Id="DesktopFolder">
+      <Component Id="DesktopShortcuts" Guid="7FBCC918-7725-4BBC-9A6C-7B25E1C7984E">
+        <Shortcut Id="ZhDesktop" Name="McAssetExtractor（中文）"
+                  Target="[ZH_DIR]McAssetExtractor.exe" WorkingDirectory="ZH_DIR"
+                  Icon="AppIcon" />
+        <Shortcut Id="EnDesktop" Name="McAssetExtractor (English)"
+                  Target="[EN_DIR]McAssetExtractorEnglish.exe" WorkingDirectory="EN_DIR"
+                  Icon="AppIcon" />
+        <RegistryValue Root="HKLM" Key="Software\xiaolizi2000\McAssetExtractor"
+                       Name="desktop" Type="integer" Value="1" KeyPath="yes" />
+      </Component>
+    </DirectoryRef>
+
+    <!-- 程序文件（heat 生成） -->
+    <Feature Id="Complete" Title="McAssetExtractor" Level="1"
+             Description="中文版与英文版，含开始菜单与桌面快捷方式">
+      <ComponentGroupRef Id="ZhFiles" />
+      <ComponentGroupRef Id="EnFiles" />
+      <ComponentRef Id="CleanupInstallFolder" />
+      <ComponentRef Id="CleanupZhFolder" />
+      <ComponentRef Id="CleanupEnFolder" />
+      <ComponentRef Id="StartMenuShortcuts" />
+      <ComponentRef Id="DesktopShortcuts" />
+    </Feature>
+
+  </Product>
+</Wix>
